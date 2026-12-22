@@ -35,6 +35,9 @@
   <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="static/css/index.css">
+  <link rel="preload" as="image" href="static/videos/meta4-poster.webp" fetchpriority="high">
+  <link rel="stylesheet" href="static/css/trailer.css">
+  <script defer src="static/js/trailer.js"></script>
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
@@ -42,7 +45,6 @@
   <script src="static/js/bulma-carousel.min.js"></script>
   <script src="static/js/bulma-slider.min.js"></script>
   <script src="static/js/index.js"></script>
-  <script src="static/js/script.js"></script>
 
   <script>
     MathJax = {
@@ -57,35 +59,27 @@
 
 <body>
 
+<section id="trailer" aria-label="MetaSpectra+ project video">
+  <div class="spill" aria-hidden="true"><canvas width="14" height="64"></canvas></div>
+  <div class="screen">
+    <video controls autoplay muted playsinline preload="auto" width="1920" height="800"
+           poster="static/videos/meta4-poster.webp" src="static/videos/meta4_video.mp4?v=434bb469"
+           aria-label="MetaSpectra+: A Compact Broadband Metasurface Camera for Snapshot Hyperspectral+ Imaging, with English captions">
+      <a href="static/videos/meta4_video.mp4?v=434bb469" download>Download the captioned video (MP4)</a>
+    </video>
+  </div>
+  <div class="spill" aria-hidden="true"><canvas width="14" height="64"></canvas></div>
+  <p class="playback-error" hidden>
+    Video playback is unavailable in this browser.
+    <a href="static/videos/meta4_video.mp4?v=434bb469" download>Download the captioned video (MP4)</a>
+  </p>
+</section>
+
 <section class="hero is-white">
   <div class="hero-body">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
         <div class="column has-text-centered">
-          <h1 class="title is-2 publication-title">MetaSpectra+: A Compact Broadband Metasurface Camera for Snapshot Hyperspectral+ Imaging</h1>
-          
-          <div class="is-size-4 publication-authors">
-            <span class="author-block" style="color:Tomato;">CVPR 2026 (Oral)
-          </div>
-
-          <div class="is-size-4 publication-authors">
-            <span class="author-block">
-              <a href="https://yuxuanliu22.github.io/">Yuxuan Liu</a><sup>*</sup>,</span>
-            <span class="author-block">
-              <a href="https://www.weixu.net/">Wei Xu</a><sup>*</sup>, and</span>
-            <span class="author-block">
-              <a href="https://www.qiguo.org/pi">Qi Guo</a>
-            </span>
-          </div>
-
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">Purdue University</span>
-          </div>
-          
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">* Equal contribution</span>
-          </div>
-
           <div class="column has-text-centered">
             <div class="publication-links">
               <!-- PDF Link. -->
@@ -140,20 +134,6 @@
   </div>
 </section>
 
-<!-- Teaser video-->
-<section class="hero teaser">
-  <div class="container is-max-desktop">
-    <div class="hero-body">
-      <!-- TODO: Replace with your teaser video -->
-      <video poster="" id="tree" autoplay controls muted loop height="100%" preload="metadata">
-        <!-- TODO: Add your video file path here -->
-        <source src="static/videos/meta4_video.mp4" type="video/mp4">
-      </video>
-    </div>
-  </div>
-</section>
-<!-- End teaser video -->
-  
 <section class="hero is-light" style="padding-top: 1rem; padding-bottom: 0;">
     <div class="hero-body">
       <div class="container is-max-desktop has-text-centered">
@@ -319,11 +299,6 @@
   </section>
   <!--End BibTex citation -->
   
-  <script>
-  new BeforeAfter({
-      id: "#teaser"
-  });
-  </script>
 </body>
 
 </html>
