@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetaSpectra+ · 双层超表面成像 | PSF Explorer</title>
+<style>
+dialog{color:var(--ink);background:#111923;border:1px solid #344357;border-radius:16px;padding:0;width:min(640px,94vw);max-height:90vh;box-shadow:0 15px 80px #0008}dialog::backdrop{background:#02050bba;backdrop-filter:blur(5px)}dialog .heading{padding:18px 23px 12px;position:sticky;top:0;background:#111923;border-bottom:1px solid var(--line)}dialog h2{font-size:17px;margin:0}
+:root{color-scheme:dark;--bg:#090d13;--shell:#10161f;--line:#26303d;--ink:#f2f6fb;--low:#a0afc2;--hi:#76e2d1;--p1:#8bc3ff;--p2:#c0adff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body,button,input{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input{color:inherit;outline-offset:3px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid transparent;border-radius:8px;padding:0 10px;min-height:33px;white-space:nowrap;font-size:13px;font-weight:500;transition:background .18s,color .18s,border-color .18s}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi)}
+button:hover{color:white;background:#ffffff0d;border-color:#ffffff21}
+button:disabled{opacity:.35;cursor:default}
+button svg,.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.icoBtn{width:33px;padding:0;color:var(--low);flex-shrink:0}
+.line,.sensorHead{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}.push{margin-left:auto}
+body{min-height:100vh;min-height:100svh;display:grid;align-items:center;background:radial-gradient(ellipse at 44% 50%,#121f30 0%,#0e1722 55%,#0b111a 100%)}
+.base{width:100%;max-width:1640px;min-width:0;margin:auto}
+.board{padding:8px clamp(12px,1.4vw,24px) 8px 0}
+h2{font-size:15px;font-weight:560;margin:0;white-space:nowrap}
+.workspace{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,26.5%,404px);gap:6px;align-items:stretch}
+.optics{min-width:0;position:relative;height:clamp(522px,calc(100vh - 16px),min(59.8vw,980px));height:clamp(522px,calc(100svh - 16px),min(59.8vw,980px))}
+.modelTitles{position:absolute;inset:18px 0 auto;display:grid;grid-template-columns:inherit;column-gap:inherit;align-items:baseline;pointer-events:none;z-index:1}
+.modelTitles h2{justify-self:start;font-size:clamp(19px,2.05vw,26px);line-height:1.25;font-weight:650;letter-spacing:-.02em}
+.modelTitles h2:first-child{margin-left:clamp(10px,1.4vw,22px)}
+#scene,#field{width:100%;height:100%;display:block;touch-action:manipulation}
+.readout{position:relative;min-width:0}
+#psfWindow{position:absolute;left:0;right:0;top:var(--sensor-y,23%);height:var(--sensor-h,54%)}
+.sensorHead{position:absolute;bottom:calc(100% + 11px);left:0;right:0;gap:7px}
+
+#field{border-radius:10px;cursor:pointer;background:#080f18;box-shadow:0 0 0 1px #334253,0 3px 16px #050a111f}
+.zoom{display:flex;align-items:center;border-radius:8px;background:#101823;border:1px solid #2d3947}
+.zoom .icoBtn{width:28px;min-height:28px}
+#allcolors{width:32px;min-height:30px;border-color:#344153}
+#allcolors[aria-pressed=true]{color:var(--hi);background:#16302c;border-color:#29504b}
+#allcolors svg{width:20px;height:20px}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+a{color:inherit;text-decoration-color:#55657a;text-underline-offset:3px}
+a:hover{color:white}
+.range{margin:0;padding:0;display:block;-webkit-appearance:none;appearance:none;cursor:pointer;height:20px;width:100%;min-width:0;outline-offset:2px;background:#374455}
+.range::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:var(--knob,#eff6ff);border-radius:50%;border:2px solid #e8f1f9;box-shadow:0 0 0 2px #0b1117cc}
+.range::-moz-range-thumb{width:10px;height:10px;background:var(--knob,#eff6ff);border:2px solid #e8f1f9;border-radius:50%}
+#controls{position:absolute;inset:0;pointer-events:none;z-index:2}
+.gradientEditor{position:absolute;pointer-events:auto;display:grid;grid-template-rows:30px minmax(0,1fr);gap:7px;padding:10px 12px;border:1px solid #354451;border-radius:11px;background:#101a27;box-shadow:0 4px 14px #0509102b;min-width:0;transition:border-color .15s}
+.gradientEditor[data-selected=yes]{border-color:#736b98;background:#161c2e}
+.gradientEditor.split[data-selected=yes]{border-color:#476e94;background:#111f2e}
+.gradientEditor:hover,.gradientEditor:focus-within{border-color:var(--tone)}
+.gradTop{display:flex;align-items:center;gap:7px;min-width:0}
+.gradTop button{padding:0;min-height:0;flex:none;line-height:1}
+.gradTop .phaseBtn{width:28px;height:28px;border:1px solid #ffffff32;border-radius:5px;overflow:hidden;cursor:zoom-in}
+.gradTop .phaseBtn:hover{border-color:#f2f6fc}
+.phaseMap{display:block;width:100%;height:100%}
+.gradTop h3{margin:0;color:var(--tone);font-size:13px;font-weight:600;line-height:1.1;white-space:nowrap}
+.gradTop .gradUnit{color:#a5b4c7;font:10.5px Arial,sans-serif;white-space:nowrap}
+.gradTop .gradAction{margin-left:auto;height:24px;padding:0 7px;border-radius:6px;border:1px solid #3a495d;color:#c7d7e6;font-size:11.5px;background:#0d1622a6}
+.gradTop .gradAction:hover{color:white;border-color:#8397af}
+.gradAxes{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;min-width:0}
+.gradAxis{display:grid;align-items:center;grid-template-columns:11px minmax(0,1fr) 80px;gap:7px;min-width:0}
+.gradAxis label{color:#d8e5f3;font:italic 16px Georgia,serif}
+.gradAxis input[type=range]{--knob:var(--tone);height:24px;min-width:0;touch-action:pan-y}
+.gradAxis input[type=number]{color:#e1e9f3;background:#0b131e;border:1px solid #334355;border-radius:5px;width:100%;min-width:0;padding:0 4px;height:26px;text-align:right;font:12.5px var(--mono);appearance:textfield;-moz-appearance:textfield}
+.gradAxis input[type=number]::-webkit-inner-spin-button,.gradAxis input[type=number]::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.gradientEditor:not([data-fit=wide]) .gradUnit{display:none}
+.gradientEditor:not([data-fit=wide]){padding:8px 9px}
+.gradientEditor:not([data-fit=wide]) .gradTop{gap:5px}
+.gradientEditor:not([data-fit=wide]) .gradTop h3{font-size:12.5px}
+.gradientEditor:not([data-fit=wide]) .gradTop .phaseBtn{width:25px;height:25px}
+.gradientEditor:not([data-fit=wide]) .gradTop .gradAction{font-size:11px;padding:0 5px}
+.gradientEditor[data-fit=tiny]{padding:7px 6px;grid-template-rows:32px minmax(0,1fr);gap:5px}
+.gradientEditor[data-fit=tiny] .gradTop h3{white-space:normal;font-size:11.5px;line-height:1.12}
+.gradientEditor[data-fit=tiny] .gradTop .phaseBtn{width:21px;height:21px}
+.gradientEditor[data-fit=tiny] .gradTop{gap:4px}
+.gradientEditor[data-fit=tiny] .gradAxis{grid-template-columns:9px minmax(0,1fr) 66px;gap:4px}
+.gradientEditor[data-fit=tiny] .gradAxis input[type=number]{font-size:11px;padding:0 1px}
+.gradientEditor[data-fit=tiny] .gradTop .gradAction{padding:0 4px;font-size:10px}
+#phasePopup{width:min(326px,94vw);padding:16px}
+#phasePopup .heading{padding:0 0 12px}
+#phasePopup h2{font-size:14px;font-weight:500;color:#dae5f3}
+#phaseLarge{display:block;width:100%;aspect-ratio:1;border-radius:9px}
+.phaseScale{display:flex;gap:10px;align-items:center;margin-top:10px;color:#b7c9dc;font:13px var(--mono)}
+.phaseScale i{height:6px;flex:1;border-radius:6px;background:linear-gradient(90deg,#121e2f,var(--tone))}
+@media(max-width:1120px){.workspace{grid-template-columns:minmax(0,1fr) clamp(222px,26.5%,310px);gap:3px}.sensorHead{gap:5px}.zoom .icoBtn{width:24px;min-height:26px}#allcolors{width:28px;min-height:28px}}
+@media(max-width:960px){.workspace{grid-template-columns:minmax(0,1fr) 218px}.sensorHead{gap:4px}}
+@media(max-width:760px){
+ .board{padding:5px 4px 14px}
+ .workspace{display:block}
+ .modelTitles{position:static;display:flex;justify-content:space-between;padding:9px 12px 8px}
+ .modelTitles h2{font-size:clamp(17px,5.2vw,21px)}
+ .modelTitles h2:first-child{margin-left:0}
+ .optics{height:clamp(500px,calc(46vw + 320px),640px)}
+ .readout{width:calc(100% - 20px);max-width:420px;height:calc(var(--sensor-h,240px) + 132px);margin:0 auto}
+ #psfWindow{top:52px}.sensorHead{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Keep the wavelength picker outside the sensor-aligned PSF canvas. */
+.wavePicker{position:absolute;top:calc(100% + 15px);left:1px;right:1px;color:#b4c6d8;--knob:#a7fb5c}
+.waveLine,.waveLimits{display:flex;align-items:center;justify-content:space-between}
+.waveLine{height:19px;font-size:12.5px;justify-content:flex-end}
+#wl{font:500 13.5px var(--mono);font-variant-numeric:tabular-nums}
+#wave{height:27px;border:none;touch-action:pan-y;background:linear-gradient(90deg,#6872ff,#3f9eff 10%,#2adcff 16%,#26f6bb 24%,#63f57d 32%,#a7fb5c 40%,#fce84d 50%,#ffac41 60%,#ff7735 68%,#ff4343 80%,#f0284b) center/100% 5px no-repeat}
+#wave::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid white;background:var(--knob);box-shadow:0 0 0 2px #09111bd9,0 0 10px var(--knob)}
+#wave::-moz-range-thumb{width:11px;height:11px;border:2px solid white;background:var(--knob);box-shadow:0 0 0 2px #09111bd9,0 0 10px var(--knob)}
+.waveLimits{position:relative;font:11px var(--mono);color:#93a9be;padding-top:5px}
+.waveLimits:before{content:"";position:absolute;top:0;left:7px;right:6px;height:3px;background:linear-gradient(90deg,#667b91 1px,transparent 1px) 0 0 / calc((100% - 1px)/10) 100% repeat-x}
+</style></head><body>
+<div class="base">
+<main class="board">
+ <div class="workspace">
+  <div class="modelTitles" lang="en">
+   <h2 id="modelTitle">Image formation model</h2>
+   <h2 id="psfTitle">PSF</h2>
+  </div>
+  <div class="plot optics" role="group" aria-labelledby="modelTitle"><canvas id="scene" role="img"></canvas><div id="controls"></div></div>
+  <section class="readout" id="readout" aria-labelledby="psfTitle">
+   <div id="psfWindow">
+    <div class="sensorHead">
+     <div class="zoom push"><button id="minus" class="icoBtn"><i data-icon="minus"></i></button><button id="fit" class="icoBtn"><i data-icon="fit"></i></button><button id="plus" class="icoBtn"><i data-icon="plus"></i></button></div>
+     <button id="allcolors" class="icoBtn"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.6" stroke="#7ea7ff"/><circle cx="15" cy="14" r="5.6" stroke="#fa9571"/><circle cx="12" cy="8.8" r="5.6" stroke="#79edb6"/></svg></button>
+    </div>
+    <canvas id="field" role="img"></canvas>
+    <div class="wavePicker">
+     <div class="waveLine"><output id="wl" for="wave">550 nm</output></div>
+     <input class="range" type="range" id="wave" min="450" max="700" step="1" value="550" aria-label="选择光谱位置（纳米）" aria-valuetext="550 nm">
+     <div class="waveLimits" aria-hidden="true"><span>450</span><span>700</span></div>
+    </div>
+   </div>
+  </section>
+ </div>
+</main>
+<div class="sr" id="live" role="status"></div>
+</div>
+<dialog id="phasePopup" aria-labelledby="phaseTitle"><div class="heading line spread"><h2 id="phaseTitle"></h2><button id="closePhase" class="icoBtn"><i data-icon="x"></i></button></div><canvas id="phaseLarge" width="300" height="300" role="img"></canvas><div class="phaseScale">0<i></i>2π</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), qs=(s,r=document)=>[...r.querySelectorAll(s)];
+const icons={fit:'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+qs('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), len=v=>Math.hypot(...v),mul=(v,k)=>v.map(x=>x*k),add=(a,b)=>a.map((v,j)=>v+b[j]),mix=(a,b,t)=>a.map((v,j)=>v+(b[j]-v)*t);
+const pair=[3,1]; // M4 above, M2 below throughout both views.
+const design=[450,550,600,750],corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+// MetaSpectra+, Supplement Fig. 6 and Eq. (22), using x right and y up.
+// Each alpha and beta is dimensionless. Convert to phase slope with its own design wavelength.
+const residuals=[[.017,.017],[.017,-.017],[0,0],[0,0]];
+const paper=design.map((nm,i)=>{
+ const alpha=mul(corners[i],.385*nm/design[1]);
+ const beta=add(mul(alpha,-1),residuals[i]);
+ const toGradient=TAU/(nm/1000);
+ return [mul(alpha,toGradient),mul(beta,toGradient)];
+});
+const nominal=i=>paper[i].map(v=>v.slice());
+const state=design.map((_,i)=>nominal(i)),total=i=>add(...state[i]);
+const f=12,stepNm=25,wavelengths=Array.from({length:11},(_,i)=>450+stepNm*i);
+let ch=1,lambda=550,multi=true,zoom=1,frameT=0,flow=!matchMedia('(prefers-reduced-motion: reduce)').matches,lastTime=0;
+let stageDirty=true,psfDirty=true,controlsDirty=true;
+const pos=(i,w)=>mul(total(i),w*f/TAU),span=i=>len(pos(i,250));
+const tr=(zh)=>zh;
+const txt={image:'PSF',plus:'放大 PSF',minus:'缩小 PSF',fit:'适配视图',allcolors:'切换全部波长和单波长',close:'关闭',scene:'分束超表面、色散调控超表面、透镜和感光面。点击上方或下方光路可切换第一层的调节对象。'};
+const t=k=>txt[k],tip=(e,s)=>{e.title=s;e.setAttribute('aria-label',s)};
+const panels=[
+ {id:0,layer:0,channel:()=>ch,place:'split',name:'deflection'},
+ {id:4,layer:1,channel:()=>3,place:'upper',name:'achromatic channel'},
+ {id:2,layer:1,channel:()=>1,place:'lower',name:'dispersive channel'}
+];
+const fields=[];
+const orderName=(p,i)=>p.layer?p.name:p.name+' · '+(i===3?'achromatic channel':'dispersive channel');
+function activate(p){
+ const i=p.channel();
+ if(ch!==i)select(i);
+ return i
+}
+function restore(p){
+ const i=activate(p);
+ state[i][p.layer]=paper[i][p.layer].slice();
+ dirty()
+}
+for(const p of panels){
+ const {id,layer:n}=p;
+ const sec=document.createElement('section');
+ p.el=sec;sec.id='editor'+id;sec.className='gradientEditor '+p.place;
+ sec.setAttribute('aria-labelledby','symbol'+id);
+ sec.style.setProperty('--tone',n?'var(--p2)':'var(--p1)');
+ sec.innerHTML='<div class="gradTop"><button class="phaseBtn" id="phaseBtn'+id+'"><canvas id="phase'+id+'" class="phaseMap" aria-hidden="true"></canvas></button><h3 id="symbol'+id+'">'+p.name+'</h3><span class="gradUnit">rad/µm</span><button class="gradAction" id="reset'+id+'">reset</button></div><div class="gradAxes"></div>';
+ $('controls').append(sec);
+ $('phaseBtn'+id).onclick=()=>showPhase(p);
+ $('reset'+id).onclick=()=>restore(p);
+ for(let d=0;d<2;d++){
+  const row=document.createElement('div'),key='g'+id+d;
+  row.className='gradAxis';
+  row.innerHTML='<label for="'+key+'">'+'xy'[d]+'</label><input type="range" class="range" step="any" id="'+key+'"><input type="number" step="0.00001" min="-12" max="12" inputmode="decimal" id="'+key+'num">';
+  sec.querySelector('.gradAxes').append(row);
+  const r=$(key),num=$(key+'num');
+  fields.push({p,n,d,r,num});
+  r.onfocus=()=>activate(p);
+  r.onpointerdown=()=>activate(p);
+  r.oninput=()=>edit(activate(p),n,d,+r.value);
+  r.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+   e.preventDefault();
+   const sign=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:1;
+   const i=activate(p);
+   edit(i,n,d,clamp(state[i][n][d]+sign*(e.shiftKey?.01:.0001),+r.min,+r.max))
+  };
+  let owner=null;
+  num.onfocus=()=>{owner=activate(p);num.select()};
+  num.oninput=()=>{
+   if(num.value!==''&&Number.isFinite(+num.value)&&Math.abs(+num.value)<=12)
+    edit(owner??activate(p),n,d,+num.value)
+  };
+  num.onkeydown=e=>{if(e.key==='Enter')num.blur()};
+  num.onblur=()=>{
+   const i=owner??p.channel();
+   if(num.value!==''&&Number.isFinite(+num.value)&&num.value!==state[i][n][d].toFixed(5))
+    edit(i,n,d,clamp(+num.value,-12,12));
+   num.value=state[i][n][d].toFixed(5);owner=null
+  };
+ }
+}
+let enlarged=null;
+function showPhase(p){
+ const i=activate(p);enlarged=p;
+ $('phaseTitle').textContent=p.name+' · 6 × 6 µm';
+ $('phasePopup').showModal();
+ drawPhase(p,$('phaseLarge'))
+}
+$('closePhase').onclick=()=>$('phasePopup').close();
+$('phasePopup').onclose=()=>{enlarged=null};
+$('phasePopup').onclick=e=>{if(e.target===$('phasePopup')&&(e.offsetX<0||e.offsetX>e.target.clientWidth||e.offsetY<0||e.offsetY>e.target.clientHeight))$('phasePopup').close()};
+let announceTimer;
+function dirty(){
+ stageDirty=true;psfDirty=true;controlsDirty=true;
+ clearTimeout(announceTimer);
+ announceTimer=setTimeout(()=>$('live').textContent=panels[ch===3?1:2].name+' · '+fmt(span(ch),1)+' µm',250)
+}
+function edit(i,n,d,v){
+ const opposite=-state[i][1-n][d];
+ state[i][n][d]=Math.abs(v-opposite)<5.01e-6?opposite:v;
+ dirty()
+}
+function select(i){if(!pair.includes(i))return;ch=i;dirty()}
+function fmt(x,n=1){return (Math.abs(x)<.5*10**-n?0:x).toFixed(n).replace('-','−')}
+function initLabels(){
+ for(const id of ['allcolors','plus','minus','fit','scene'])tip($(id),t(id));
+ tip($('closePhase'),t('close'));
+ tip($('phaseLarge'),'相位分布和相位梯度方向');
+}
+function updateControls(){
+ const box=$('scene').getBoundingClientRect();
+ const layout=sectionGeometry(box.width,box.height);
+ const {cardW,cardH,left0,left1,above,below,mid,sep,R}=layout;
+ // One physical span determines the sensor drawing and both PSF crops.
+ const slot=$('readout').style;
+ slot.setProperty('--sensor-y',(mid-sep-R)+'px');
+ slot.setProperty('--sensor-h',(2*(sep+R))+'px');
+ for(const p of panels){
+  const {id,el,layer:n}=p,i=p.channel(),name=orderName(p,i);
+  const x=n?left1:left0,y=id===4?above:below;
+  el.style.left=x+'px';el.style.top=y+'px';
+  el.style.width=cardW+'px';el.style.height=cardH+'px';
+  el.dataset.fit=cardW<222?'tiny':cardW<286?'small':'wide';
+  el.dataset.selected=i===ch?'yes':'no';
+  $('symbol'+id).title=name+' · rad/µm';
+  tip($('reset'+id),name+tr(' · 恢复本组初始梯度',' · Restore this gradient vector'));
+  tip($('phaseBtn'+id),name+tr(' · 放大相位分布',' · Enlarge phase map'));
+ }
+ fields.forEach(({p,n,d,r,num})=>{
+  const i=p.channel(),val=state[i][n][d],base=paper[i][0][d]*(n?-1:1);
+  const title=orderName(p,i)+' · '+'xy'[d]+tr(' 相位梯度，弧度每微米',' phase gradient in rad/µm');
+  tip(r,title);tip(num,title);
+  if(Math.abs(val-base)<.665){r.min=(base-.68).toFixed(4);r.max=(base+.68).toFixed(4)}
+  else if(document.activeElement!==r||val<+r.min||val>+r.max||+r.max-r.min>1.37){r.min=Math.max(-12,val-.68);r.max=Math.min(12,val+.68)}
+  r.value=val;if(document.activeElement!==num)num.value=val.toFixed(5);
+  const k=clamp(100*(val-r.min)/(r.max-r.min),0,100);
+  r.style.background='linear-gradient(90deg,var(--tone) '+k+'%,#364453 '+k+'%) center / 100% 3px no-repeat';
+ });
+ for(const p of panels)drawPhase(p);
+ if(enlarged&&$('phasePopup').open)drawPhase(enlarged,$('phaseLarge'));
+ $('allcolors').setAttribute('aria-pressed',multi);
+ $('field').setAttribute('aria-label',t('image')+' · '+pair.map((i,j)=>panels[j+1].name+' '+fmt(span(i)/2,1)+' px').join(', '));
+ $('minus').disabled=zoom<.14;$('plus').disabled=zoom>7.9;
+}
+// Keep the 25 nm grid intact. An off-grid probe is temporary and shared by both views.
+function sampledWaves(){
+ if(!multi)return [lambda];
+ return wavelengths.includes(lambda)?wavelengths:[...wavelengths,lambda].sort((a,b)=>a-b)
+}
+function setWave(value){
+ if(!Number.isFinite(value))return;
+ lambda=clamp(Math.round(value),450,700);
+ const wave=$('wave'),readout=$('wl'),text=lambda+' nm';
+ wave.value=String(lambda);
+ wave.setAttribute('aria-valuetext',text);
+ wave.style.setProperty('--knob',color(lambda));
+ readout.textContent=text;
+ const ink=mix(rgb(lambda),[255,255,255],.30).map(Math.round);
+ readout.style.color='rgb('+ink.join(',')+')';
+ stageDirty=true;psfDirty=true
+}
+$('wave').oninput=e=>setWave(+e.target.value);
+// Wavelength hues are illustrative. Intensities, coordinates and hues are separate.
+const stops=[[450,104,114,255],[475,63,158,255],[490,42,220,255],[510,38,246,187],[530,99,245,125],[550,167,251,92],[575,252,232,77],[600,255,172,65],[620,255,119,53],[650,255,67,67],[700,240,40,75]];
+function rgb(w){
+ let j=1;while(j<stops.length-1&&stops[j][0]<w)j++;
+ const a=stops[j-1],b=stops[j];return mix(a.slice(1),b.slice(1),(w-a[0])/(b[0]-a[0])).map(Math.round)
+}
+const color=(w,a=1)=>'rgba('+rgb(w).join(',')+','+a+')';
+function canvasFor(el,ratio=Math.min(2,devicePixelRatio||1)){
+ const r=el.getBoundingClientRect(),w=r.width,h=r.height;
+ const W=Math.round(w*ratio),H=Math.round(h*ratio);
+ if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+ const c=el.getContext('2d');c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);return {c,w,h};
+}
+function pen(c,p,q,tone,width=1,dashes=[]){c.beginPath();c.setLineDash(dashes);c.moveTo(...p);c.lineTo(...q);c.strokeStyle=tone;c.lineWidth=width;c.stroke();if(dashes.length)c.setLineDash([])}
+function poly(c,pts,fill,stroke,lw=1){
+ c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();paint(c,fill,stroke,lw)
+}
+function paint(c,fill,stroke,lw=1){if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+function circ(c,x,y,r,fill,stroke,lw=1){
+ c.beginPath();c.arc(x,y,r,0,TAU);paint(c,fill,stroke,lw)
+}
+function glow(c,x,y,r,tint,intensity=1){
+ let g=c.createRadialGradient(x,y,0,x,y,r);
+ const a=c.globalAlpha; c.globalAlpha*=intensity;
+ g.addColorStop(0,tint);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=a;
+}
+function grad(c,x,y,x2,y2,...colors){
+ let g=c.createLinearGradient(x,y,x2,y2);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+function label(c,s,x,y,sz=12,tint='#a8bbd2',align='left',font='sans-serif',weight=400){
+ c.fillStyle=tint;c.font=weight+' '+sz+'px '+font;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)
+}
+function arrow(c,p,q,col,w=1.3,r=5){
+ const a=Math.atan2(q[1]-p[1],q[0]-p[0]);
+ pen(c,p,q,col,w);poly(c,[q,...[.52,-.52].map(t=>[q[0]-r*Math.cos(a+t),q[1]-r*Math.sin(a+t)])],col)
+}
+function drawPhase(p,el=$('phase'+p.id)){
+ const n=p.layer,g=state[p.channel()][n],{c,w,h}=canvasFor(el),X=el.width,Y=el.height;
+ if(X<1||Y<1)return;
+ if(el===$('phaseLarge'))$('phasePopup').style.setProperty('--tone',n?'#cfbfff':'#8fc9ff');
+ let im=c.createImageData(X,Y),d=im.data,from=[18,30,47],to=n?[207,191,255]:[143,201,255];
+ for(let j=0;j<Y;j++)for(let i=0;i<X;i++){
+  let q=((i+.5)/X-.5)*6*g[0]+(.5-(j+.5)/Y)*6*g[1],v=q/TAU-Math.floor(q/TAU),k=(j*X+i)*4;
+  for(let z=0;z<3;z++)d[k+z]=from[z]+(to[z]-from[z])*v;
+  d[k+3]=255;
+ }
+ c.putImageData(im,0,0);let center=[w/2,h/2];
+ if(len(g)>.000001){let v=mul([g[0],-g[1]],.32*w/len(g));
+  c.save();c.shadowColor='#001122';c.shadowBlur=3;arrow(c,add(center,mul(v,-.7)),add(center,v),'#ffffff',clamp(w*.05,1.4,3.8),clamp(w*.17,3.6,13));c.restore()
+ }else circ(c,...center,3,'#eeeeff');
+}
+// Circular pupil, normalized Airy intensity [2 J1(u)/u]^2, u=pi*D*r/(lambda*f).
+const airyLUT=new Float32Array(4097);
+for(let i=0;i<airyLUT.length;i++){
+ const u=i/256;let term=1,v=1;
+ for(let k=1;k<48;k++){term*=-u*u/(4*k*(k+1));v+=term;if(Math.abs(term)<1e-16)break}
+ airyLUT[i]=v*v;
+}
+const sprites=new Map();let spritePixels=0;
+function airy(c,x,y,wl,scale,opacity=1){
+ const trueR=1.21967*wl*f/2000*scale;
+ const r=Math.max(trueR,1.65),size=Math.ceil(Math.min(r*4.2,360));
+ const key=[wl,r.toFixed(3)].join('/');
+ if(!sprites.has(key)){
+  const a=document.createElement('canvas'),n=size*4+1;a.width=a.height=n;
+  const ctx=a.getContext('2d'),im=ctx.createImageData(n,n),data=im.data,col=rgb(wl);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const rho=Math.hypot(i-2*size,j-2*size)/(2*r),u=3.831706*rho;
+   if(u>16)continue;
+   const v=airyLUT[Math.round(u*256)];
+   const k=4*(j*n+i),amp=Math.pow(v,.44);
+   const alpha=Math.min(1,1.12*amp)*clamp(4.17-rho,0,1);
+   for(let z=0;z<3;z++)data[k+z]=col[z]+(255-col[z])*v*v*.43;
+   data[k+3]=Math.round(alpha*255)
+  }
+  ctx.putImageData(im,0,0);sprites.set(key,a);spritePixels+=n*n;
+  while(sprites.size>48||spritePixels>21000000){
+   const oldest=sprites.keys().next().value;
+   spritePixels-=sprites.get(oldest).width**2;sprites.delete(oldest)
+  }
+ }
+ const spr=sprites.get(key);sprites.delete(key);sprites.set(key,spr);c.save();c.globalAlpha=opacity;c.globalCompositeOperation='lighter';
+ c.drawImage(spr,x-size-.25,y-size-.25,size*2+.5,size*2+.5);
+ c.restore()
+}
+// A single meridional plane through the common entrance pupil and two opposite apertures.
+// Positive transverse direction points to the upper M4 aperture.
+const direction=mul(corners[pair[0]],Math.SQRT1_2);
+const dot=v=>v[0]*direction[0]+v[1]*direction[1];
+// Slider anchors and the optical cross section share one coordinate system.
+// The card rectangles remain outside the ray-tracing viewport at all sizes.
+function sectionGeometry(w,h){
+ const narrow=w<540,edge=narrow?6:12,gap=narrow?8:14;
+ const cardW=Math.min(Math.floor((w-2*edge-gap)/2),clamp(Math.round(w*.31),234,310));
+ const cardH=cardW<222?115:cardW<286?112:120;
+ const above=5,below=Math.floor(h-5-cardH);
+ const split=w<735;
+ const margin=cardH+above+(split?46:35);
+ const top=margin,bottom=h-margin,height=bottom-top;
+ const pupil=Math.round(w*(narrow?.189:.174));
+ const msX=Math.round(w*(narrow?.545:.502));
+ const left0=Math.max(edge,Math.round(pupil-cardW/2));
+ const left1=Math.max(left0+cardW+gap,Math.round(msX-cardW/2));
+ return {narrow,split,top,bottom,height,mid:h/2,pupil,msX,lens:(narrow?.728:.701)*w,
+  sensor:w-(narrow?clamp(.093*w,33,50):clamp(.074*w,51,76)),sep:.251*height,R:.197*height,
+  cardW,cardH,above,below,left0,left1}
+}
+function branchGeometry(i,w,h){
+ const k=sectionGeometry(w,h);
+ const g1=dot(state[i][0]),g2=dot(state[i][1]);
+ const center=k.mid+(i<2?1:-1)*k.sep;
+ const g0=dot(paper[i][0]);
+ // Use a shared scale for both branches. Chromatic deviation about 575 nm
+ // is enlarged to resolve the focal spots. The numerical PSFs use equation 13.
+ const delta=dot(pos(i,250)),ref=dot(pos(i,575));
+ const spread=.315*k.height*Math.tanh(delta/126);
+ const offset=.032*k.height*Math.tanh(ref/330);
+ const path=wl=>{
+   const atMask=k.mid+(center-k.mid)*(g1/g0)*(wl/550);
+   const deviation=offset+spread*(wl-575)/250;
+   const atLens=atMask-.28*deviation;
+   const focal=center-deviation;
+   return {atMask,atLens,focal,visible:Math.abs(atMask-center)<k.R&&Math.abs(atLens-center)<k.R};
+ };
+ return {i,g1,g2,center,path,delta,achromatic:len(total(i))<1e-7}
+}
+function sceneDraw(){
+ const {c,w,h}=canvasFor($('scene'));
+ const {narrow,top,bottom,height:H,mid,pupil:x0,msX:x1,lens:x2,sensor:x3,sep,R}=sectionGeometry(w,h);
+ const branches=pair.map(i=>branchGeometry(i,w,h));
+ const lineScale=narrow?.83:1,beamRadius=H*.066;
+ const samples=sampledWaves();
+ const phase=frameT*.39;
+ const apertureWidth=clamp(w*.014,6,12),Lw=Math.min(19,w*.03,R*.333);
+ const dash='#90a7c053';
+ c.save();c.lineCap='round';c.lineJoin='round';
+ function ray(a,b,col,strength,thick,offset){
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=strength;
+  pen(c,a,b,col(.135),thick*3.7*lineScale);pen(c,a,b,col(.86),thick*lineScale);
+  const u=(phase+offset+9)%1;
+  const p=mix(a,b,Math.max(u-.19,0)),q=mix(a,b,u),s=mix(a,b,Math.min(u+.027,1));
+  if(u>0)pen(c,p,q,grad(c,...p,...q,col(0),col(.98)),thick*1.76*lineScale);
+  pen(c,q,s,col(.9),thick*1.42*lineScale);
+  c.restore()
+ }
+ function mask(x,y,r,hue,g,first=false){
+  const a=apertureWidth/2;
+  c.save();
+  c.fillStyle=grad(c,x-a,0,x+a,0,'#f1f7ffe0',hue,first?'#23517a':'#58478c',hue);
+  c.fillRect(x-a,y-r,2*a,2*r);c.strokeStyle=hue;c.lineWidth=.95;c.strokeRect(x-a,y-r,2*a,2*r);
+  const spacing=clamp(24/Math.max(.01,Math.abs(g)),2.6,30);
+  if(first||Math.abs(g)>1e-5){
+   for(let j=0;j*spacing<2*r-3;j++){
+    const yy=y-r+2+j*spacing,sgn=first?(j%2?1:-1):Math.sign(g);
+    pen(c,[x-a+.7,yy+.9*sgn],[x+a-.7,yy-.9*sgn],first?'#d3edffda':'#f1e9ffcd',.93)
+   }
+  }
+  c.restore()
+ }
+ function glass(y){
+  c.save();c.translate(x2,y);
+  c.beginPath();c.moveTo(0,-R);c.bezierCurveTo(-Lw*1.42,-R*.59,-Lw*1.42,R*.59,0,R);
+  c.bezierCurveTo(Lw*1.42,R*.59,Lw*1.42,-R*.59,0,-R);c.closePath();
+  paint(c,grad(c,-Lw,0,Lw,0,'#a6dbffb5','#5fa6da4d','#4166923e','#9be8ffb5'),'#b2dcf5',1.1);
+  c.beginPath();c.moveTo(0,-R*.96);c.quadraticCurveTo(-Lw*.59,0,0,R*.96);
+  c.strokeStyle='#a9dcffa1';c.stroke();c.restore()
+ }
+ // Both pathways terminate on a single sensor.
+ const sensorTop=mid-sep-R,sensorBottom=mid+sep+R;
+ const sw=narrow?6:10;
+ c.fillStyle=grad(c,x3-1,0,x3+sw,0,'#c0d7ea','#526984','#192e42','#43617a');
+ c.fillRect(x3-1,sensorTop,sw,sensorBottom-sensorTop);
+ for(let y=sensorTop+1;y<sensorBottom;y+=4)pen(c,[x3+1,y],[x3+sw-2,y],'#a1dbf67a',.65);
+ pen(c,[x3-1,mid],[x3+sw,mid],'#0f1924',2);
+ // Angular separation after the shared splitter, independent control at M_i.
+ const white=a=>'rgba(211,231,255,'+a+')',incident=multi?white:a=>color(lambda,a);
+ pen(c,[6,mid],[x3-6,mid],dash,.85,[5,6]);
+ const inRad=beamRadius;
+ poly(c,[[4,mid-inRad],[x0,mid-inRad],[x0,mid+inRad],[4,mid+inRad]],grad(c,4,mid,x0,mid,incident(0),incident(.15)));
+ for(let j=-2;j<=2;j++)ray([5,mid+j*inRad/2],[x0,mid+j*inRad/2],incident,.67,1.05,0);
+ mask(x0,mid,.139*H,'#87cfff',6.22,true);
+ for(const b of branches){
+  const i=b.i,y=b.center,active=ch===i;
+  pen(c,[x1-R*.41,y],[x3,y],active?'#96e1d670':'#a8bcd160',.9,[4,5]);
+  mask(x1,y,R,'#b9a4ff',b.g2);
+  glass(y);
+ }
+ c.save();c.beginPath();c.rect(0,top-4,w,bottom-top+8);c.clip();
+ // Sample a finite, parallel input bundle at its edges, center and two interior
+ // rays. At the lens, every ray of a wavelength is directed to the very same
+ // sensor coordinate. Only the bundle width and diagram scale are schematic.
+ function trace(b,wl){
+  const v=b.path(wl),cap=R*.992;
+  const a=Math.max(-beamRadius,b.center-cap-v.atMask,b.center-cap-v.atLens);
+  const z=Math.min( beamRadius,b.center+cap-v.atMask,b.center+cap-v.atLens);
+  const ok=v.visible&&z>a;
+  const focus=[x3,v.focal];
+  const points=[0,.25,.5,.75,1].map(t=>{
+   const r=ok?a+(z-a)*t:beamRadius*(2*t-1);
+   const path=[[x0,mid+r],[x1,v.atMask+r]];
+   if(ok)path.push([x2,v.atLens+r],focus);
+   return path
+  });
+  return {wl,col:a=>color(wl,a),points,focus,ok}
+ }
+ function bundle(beam,active){
+  const {wl,points,col}=beam;
+  const a=points[0],z=points[4],highlight=wl===lambda;
+  const main=highlight||wl===450||wl===700;
+  
+  const gain=(active?1:.92)*(multi?(highlight?1:main?.88:.36):1.1);
+  const fill=multi?(highlight?.7:main?.55:.16):1;
+  const delay=(wl-450)*.00052;
+  c.save();c.globalCompositeOperation='lighter';
+  for(let k=0;k<a.length-1;k++){
+   const cone=k===2;
+   const tone=cone?grad(c,x2,0,x3,0,col(.16*fill),col(.24*fill),col(.36*fill),col(.68*fill)):col((k?.105:.061)*fill);
+   poly(c,[a[k],a[k+1],z[k+1],z[k]],tone);
+   for(let j=0;j<5;j++){
+    const side=j===0||j===4,central=j===2;
+    if(!cone&&!side&&!central)continue;
+    const start=points[j][k],end=points[j][k+1];
+    if(!main){
+     // Softer outlines keep the individual cones legible in the overlap region.
+     if(!cone&&central)ray(start,end,col,Math.min(1,gain*1.75),1.16,-.22*(k+1)-delay);
+     else if(cone&&side)pen(c,start,end,col(gain*.58),.85*lineScale);
+     else if(cone&&central)ray(start,end,col,gain*1.33,1.03,-.22*(k+1)-delay);
+     else pen(c,start,end,col(gain*(cone?.15:.14)),.75*lineScale);
+     continue
+    }
+    const power=cone?(side?.99:central?.38:.20):(side?.37:central?.96:.1);
+    const thickness=cone?(side?1.38:.85):(side?.9:central?1.42:.78);
+    ray(start,end,col,Math.min(1,power*gain),thickness,-.22*(k+1)-delay);
+   }
+  }
+  c.restore()
+ }
+ function spots(beams){
+  const valid=beams.filter(s=>s.ok).sort((a,b)=>a.focus[1]-b.focus[1]);
+  if(!valid.length)return;
+  const same=valid.length>1&&valid[valid.length-1].focus[1]-valid[0].focus[1]<1e-6;
+  const inner=narrow?1.1:1.55,outer=narrow?2.6:3.6;
+  if(same){
+   const cy=(valid[0].focus[1]+valid[valid.length-1].focus[1])/2;
+   c.save();c.globalCompositeOperation='lighter';
+   glow(c,x3,cy,outer*4.6,'rgba(208,235,255,.65)');
+   circ(c,x3,cy,outer,'#fbffff');c.restore();
+   return
+  }
+  const selected=valid.find(t=>t.wl===lambda);
+  const gap=(valid[valid.length-1].focus[1]-valid[0].focus[1])/Math.max(1,valid.length-1);
+  const small=clamp(.38*gap,.82,narrow?1.75:2.4);
+  for(const beam of valid){
+   const {focus:[x,y],wl,col}=beam;
+   if(beam!==selected){
+    c.save();c.globalCompositeOperation='lighter';
+    glow(c,x,y,small*3.2,col(.46));c.restore();
+    circ(c,x,y,small,col(.98));circ(c,x,y,.36*small,'#ffffffbb')
+   }
+  }
+  if(selected){
+   const {focus:[x,y],col}=selected;
+   c.save();c.globalCompositeOperation='lighter';glow(c,x,y,outer*3.5,col(.57));c.restore();
+   circ(c,x,y,outer,col(1),'#ffffffbb',.75);circ(c,x,y,inner,'#ffffff')
+  }
+ }
+ for(const b of branches){
+  const beams=samples.map(wl=>trace(b,wl));
+  beams.forEach(beam=>bundle(beam,ch===b.i));
+  spots(beams)
+ }
+ c.restore();
+ // Four stage names are the only captions on the optical path.
+ const {above,below,cardH,split}=sectionGeometry(w,h);
+ const captions=['Beam-splitting metasurface','Dispersion-control metasurface','lens','photosensor'];
+ const sz=w<385?10:w<495?11:w<700?12:w<890?13:14;
+ const y=top-(split?19:12),lh=sz+2;
+ function link(x,y1,y2,hue){
+  if(y2>y1)pen(c,[x,y1],[x,y2],hue,1)
+ }
+ [x0,x1,x2,x3].forEach((x,i)=>{
+  const two=split&&i<2;
+  const lines=two?captions[i].split(' '):[captions[i]];
+  const room=i===0?2*(x-5):i===1?2*(x2-x-21):i===3?2*(w-x-3):w;
+  c.save();c.fillStyle='#dbe6f4';c.font='500 '+sz+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  lines.forEach((s,j)=>c.fillText(s,x,y+(two?(j-.5)*lh:0),room));c.restore();
+  link(x,y+sz*.65+(two?lh/2:0)+3,i===0?top+.055*H:sensorTop-4,i===1?'#bda4ff91':dash)
+ });
+ link(x1,above+cardH,y-sz*.65-(split?lh/2:0)-3,'#bda4ff91');
+ link(x1,sensorBottom+3,below,'#bda4ff91');
+ link(x0,mid+.139*H+3,below,'#8bc3ff87');
+ for(const [x,y,col] of [[x1,below,'#baabeb'],[x1,above+cardH,'#baabeb'],[x0,below,'#86bcf3']])circ(c,x,y,2.25,col);
+ c.restore()
+}
+function branchAt(e){
+ const box=$('scene').getBoundingClientRect(),y=e.clientY-box.top;
+ const layout=sectionGeometry(box.width,box.height);
+ if(Math.abs(y-layout.mid)<.055*layout.height||y<layout.top-3||y>layout.bottom+3)return null;
+ return pair[y<layout.mid?0:1]
+}
+$('scene').onpointermove=e=>{$('scene').style.cursor=branchAt(e)===null?'default':'pointer'};
+$('scene').onclick=e=>{const i=branchAt(e);if(i!==null&&i!==ch)select(i)};
+
+// Both crops share one physical scale. Their origin lines coincide with
+// the lens axes in the larger diagram even at fractional CSS pixel sizes.
+function sensorLayout(w,h){
+ const box=$('scene').getBoundingClientRect(),k=sectionGeometry(box.width,box.height);
+ const mid=h/2,sep=mid*k.sep/(k.sep+k.R);
+ const boundX=w/2-6,boundY=Math.min(sep,mid-sep)-4;
+ const halo=4.17*1.21967*700*f/2000;
+ const shifts=pair.map(i=>pos(i,125));
+ const extent=d=>Math.max(...shifts.map(p=>Math.abs(p[d])));
+ const scale=zoom*Math.min(boundX/(Math.max(48,extent(0))+halo),boundY/(Math.max(48,extent(1))+halo));
+ return {mid,sep,scale}
+}
+function scaleBar(c,x,y,s,maxW){
+ const unit=10**Math.floor(Math.log10(maxW/s));
+ const um=([5,2,1].find(n=>n*unit*s<=maxW)||1)*unit,width=um*s;
+ const tint='#94a9bd';
+ pen(c,[x-width,y],[x,y],tint,1.1);
+ for(const xx of [x-width,x])pen(c,[xx,y-2.1],[xx,y+2.1],tint,1.05);
+ label(c,Number(um.toPrecision(3))+' µm',x,y-10,10,tint,'right','monospace')
+}
+function drawPSF(){
+ const {c,w,h}=canvasFor($('field'));
+ const {mid,sep,scale}=sensorLayout(w,h);
+ pair.forEach((i,row)=>{
+  const top=row?mid:0,bottom=row?h:mid,cx=w/2,cy=mid+(row?sep:-sep);
+  c.save();c.beginPath();c.rect(0,top,w,bottom-top);c.clip();
+  if(ch===i){c.fillStyle='#0e222380';c.fillRect(0,top,w,bottom-top)}
+  pen(c,[8,cy],[w-8,cy],'#304254',.75,[3,4]);
+  pen(c,[cx,top+7],[cx,bottom-7],'#304254',.75,[3,4]);
+  plotSpots(c,i,scale,[cx,cy],575,3,top+3,w-3,bottom-3);
+  label(c,fmt(span(i)/2,1)+' px',w-10,top+14,w<260?10.5:11.5,ch===i?'#abebdf':'#c1d0de','right','monospace');
+  if(miss(i))label(c,tr('理论位置','Ideal only'),9,bottom-12,10,'#efbe89');
+  scaleBar(c,w-11,bottom-10,scale,Math.min(44,w*.15));
+  c.restore()
+ });
+ pen(c,[0,mid],[w,mid],'#354554',1)
+}
+function miss(i){
+ // A warning for a large departure from the designed order. Collection efficiency is not modeled.
+ return len(add(state[i][0],mul(nominal(i)[0],-1)))>3.9||len(state[i][0])*.7/TAU>=1||len(total(i))*.7/TAU>=1
+}
+function plotSpots(c,i,s,org,start,x0,y0,x1,y1){
+ const center=w=>{let [x,y]=pos(i,w-start);return add(org,[x*s,-y*s])};
+ const first=center(450),last=center(700),distance=len(add(last,mul(first,-1)));
+ const current=center(lambda),all=sampledWaves();
+ 
+ if(multi&&distance>4){
+  const p=c.createLinearGradient(...first,...last);
+  for(let wl of wavelengths)p.addColorStop((wl-450)/250,color(wl,.41));
+  pen(c,first,last,p,1.1,[2.5,3.6])
+ }
+ let count=0;
+ for(let wl of all){
+  let [x,y]=center(wl);
+  if(x<x0||x>x1||y<y0||y>y1)continue;
+  count++;
+  const r=1.21967*wl*f/2000*s;
+  c.save();c.globalCompositeOperation='lighter';
+  glow(c,x,y,Math.max(8,3.3*r),color(wl,.135),distance<16?.52:1);c.restore();
+  airy(c,x,y,wl,s,!multi?1:distance<3?Math.min(.74,4/all.length):Math.min(1,Math.sqrt(13/all.length)))
+ }
+ if(!count){
+   label(c,tr('请缩小视图','Zoom out'),org[0],org[1]+18,11,'#f0cd88','center');
+ }else if(multi && distance>12){
+   // Highlight the active wavelength without obscuring the Airy disk.
+   const [x,y]=current, r=clamp(1.21967*lambda*f/2000*s+3,5.5,16);
+   if(x>=x0&&x<=x1&&y>=y0&&y<=y1){
+    c.save();c.lineWidth=1;c.strokeStyle=color(lambda,.96);
+    for(let k=0;k<4;k++){
+     c.beginPath();c.arc(x,y,r,k*Math.PI/2+.31,(k+1)*Math.PI/2-.31);c.stroke()
+    }
+    c.restore()
+   }
+ }
+}
+$('field').onclick=e=>{
+ const box=$('field').getBoundingClientRect();
+ const {mid,sep,scale}=sensorLayout(box.width,box.height);
+ const x=e.clientX-box.left,y=e.clientY-box.top;
+ const row=y<mid?0:1,i=pair[row];
+ const cy=mid+(row?sep:-sep);
+ if(multi&&span(i)*scale>12){
+  let best=10,nearest=lambda;
+  for(const wl of sampledWaves()){
+   const [u,v]=pos(i,wl-575),d=Math.hypot(box.width/2+u*scale-x,cy-v*scale-y);
+   if(d<best){nearest=wl;best=d}
+  }
+  setWave(nearest)
+ }
+ select(i)
+};
+// Retain keyboard pause without adding an on-screen toolbar.
+window.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.target===document.body){
+  e.preventDefault();flow=!flow
+ }
+});
+$('allcolors').onclick=()=>{multi=!multi;dirty()};
+$('minus').onclick=()=>{zoom=Math.max(.125,zoom/1.45);dirty()};
+$('plus').onclick=()=>{zoom=Math.min(8,zoom*1.45);dirty()};
+$('fit').onclick=()=>{zoom=1;dirty()};
+const resizer=new ResizeObserver(()=>dirty());
+resizer.observe($('scene'));resizer.observe($('field'));
+window.addEventListener('resize',dirty);
+function frame(now){
+ const dt=clamp((now-lastTime)/1000,0,.06);lastTime=now;
+ if(flow)frameT+=dt;
+ if(controlsDirty){updateControls();controlsDirty=false}
+ if(flow||stageDirty){sceneDraw();stageDirty=false}
+ if(psfDirty){drawPSF();psfDirty=false}
+ requestAnimationFrame(frame)
+}
+initLabels();setWave(lambda);requestAnimationFrame(frame);
+</script></body></html>
