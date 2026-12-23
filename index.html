@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="static/css/trailer.css">
   <script defer src="static/js/trailer.js"></script>
   <link rel="stylesheet" href="image-formation.css">
-  <link rel="stylesheet" href="project-theme.css">
+  <link rel="stylesheet" href="project-theme.css?v=bibtex">
   <meta name="theme-color" content="#0a111b">
   <script defer src="image-formation.js"></script>
 
@@ -117,19 +117,24 @@
                   </span>
                   <span>Data</span>
                   </a>
-            </span>
-            <!-- Visualization Link. -->
+              </span>
               <span class="link-block">
-                <a href="https://meta-imaging.qiguo.org/visualization/"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-eye"></i>
-                  </span>
-                  <span>Visualization</span>
-                  </a>
-            </span>
-              
-                     
+                <button type="button" class="external-link button is-normal is-rounded is-dark"
+                        id="bibtex-toggle" aria-expanded="false" aria-controls="BibTeX">
+                  <span class="icon" aria-hidden="true"><i class="fas fa-quote-left"></i></span>
+                  <span>BibTeX</span>
+                </button>
+              </span>
+            </div>
+            <div id="BibTeX" role="region" aria-labelledby="bibtex-toggle" hidden>
+              <pre><code>@InProceedings{Liu_2026_CVPR,
+  author    = {Liu, Yuxuan and Xu, Wei and Guo, Qi},
+  title     = {MetaSpectra+: A Compact Broadband Metasurface Camera for Snapshot Hyperspectral+ Imaging},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  month     = {June},
+  year      = {2026},
+  pages     = {209-219}
+}</code></pre>
             </div>
           </div>
         </div>
@@ -137,25 +142,18 @@
     </div>
   </div>
 </section>
-
-<section class="hero project-abstract">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
-        <h2 class="title is-3"><strong>Abstract</strong></h2>
-        <div class="content has-text-justified">
-          <p>
-            We present MetaSpectra+, a compact multifunctional camera that supports two operating modes: 
-            (1) snapshot HDR + hyperspectral or (2) snapshot polarization + hyperspectral imaging. 
-            It utilizes a novel metasurface-refractive assembly that splits the incident beam into multiple channels and independently controls each channel’s dispersion, exposure, and polarization. 
-            Unlike prior multifunctional metasurface imagers restricted to narrow (10--100 nm) bands, MetaSpectra+ operates over nearly the entire visible spectrum (250 nm). 
-            Relative to snapshot hyperspectral imagers, it achieves the shortest total track length and the highest reconstruction accuracy on benchmark datasets. 
-            The demonstrated prototype reconstructs high-quality hyperspectral datacubes and either an HDR image or two orthogonal polarization channels from a single snapshot.
-          </p>
-        </div>
-      </div>
-
-    </div>
-  </section>
+<script>
+  (() => {
+    const button = document.getElementById('bibtex-toggle');
+    const citation = document.getElementById('BibTeX');
+    function expand(open) {
+      citation.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+    button.addEventListener('click', () => expand(citation.hidden));
+    if (location.hash === '#BibTeX') expand(true);
+  })();
+</script>
 
 <section id="image-formation" lang="en" aria-labelledby="modelTitle psfTitle">
   <div class="workspace">
@@ -203,21 +201,6 @@
     <div class="phaseScale">0<i></i>2π</div>
   </dialog>
 </section>
-
-
-  
-  <section class="hero project-psf">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
-        <h2 class="title is-3"><strong>Point Spread Function</strong></h2>
-          <figure class="image">
-              <img src="static/images/psf_visualization.gif" alt="psf_visualization"/>
-            </figure>
-      </div>
-
-    </div>
-  </section>
-
 
 <section class="hero colorbar-section">
     <div class="hero-body">
@@ -312,22 +295,6 @@
   </section>
 <!--End paper poster -->
 
-  <!--BibTex citation -->
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <h2 class="title">BibTeX</h2>
-      <pre><code>@InProceedings{Liu_2026_CVPR,
-          author    = {Liu, Yuxuan and Xu, Wei and Guo, Qi},
-          title     = {MetaSpectra+: A Compact Broadband Metasurface Camera for Snapshot Hyperspectral+ Imaging},
-          booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
-          month     = {June},
-          year      = {2026},
-          pages     = {209-219}
-      }</code></pre>
-    </div>
-  </section>
-  <!--End BibTex citation -->
-  
 </body>
 
 </html>

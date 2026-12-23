@@ -21,30 +21,27 @@ body {
   color: white;
 }
 
-body > .hero,
-#BibTeX {
+body > .hero {
   background-color: var(--page);
   color: var(--copy);
 }
 
 body > .hero .title,
-body > .hero .title strong,
-#BibTeX .title {
+body > .hero .title strong {
   color: var(--heading);
   font-weight: 700;
   letter-spacing: -0.024em;
 }
 
-body > .hero .title,
-#BibTeX .title {
+body > .hero .title {
   font-size: clamp(1.5rem, 2.2vw, 2rem);
   line-height: 1.25;
   text-align: center;
 }
 
-/* The first strip joins the trailer to the abstract. */
+/* Connect the trailer to the interactive optical model. */
 body > .project-links {
-  background: linear-gradient(#090f17, #0e1825);
+  background: linear-gradient(#090f17, var(--page));
 }
 .project-links .publication-links {
   display: flex;
@@ -74,13 +71,9 @@ body > .project-links {
   box-shadow: none;
 }
 
-body > .project-abstract,
 body > .colorbar-section {
   background-color: var(--panel);
   border-block: 1px solid var(--edge);
-}
-.project-abstract .content {
-  line-height: 1.7;
 }
 
 /* The offscreen optical canvas redraws only when it comes back into view. */
@@ -88,14 +81,6 @@ body > .colorbar-section {
   overflow-x: clip;
 }
 
-/* The outer edge of the PSF animation is black. */
-body > .project-psf {
-  background: radial-gradient(ellipse 100% 115% at 50% 55%, #000 58%, var(--page) 100%);
-}
-body > .project-psf .image img {
-  width: min(100%, 30rem);
-  margin-inline: auto;
-}
 body > .project-poster {
   background: #0c1521;
   border-bottom: 1px solid var(--edge);
@@ -130,8 +115,25 @@ body > .hero.project-poster > .hero-body {
   color: var(--heading);
 }
 
+#bibtex-toggle::after {
+  content: "";
+  width: .48em;
+  height: .48em;
+  margin: -.18em 0 0 .7em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+#bibtex-toggle[aria-expanded="true"] {
+  background: #203650;
+  border-color: var(--accent);
+}
+#bibtex-toggle[aria-expanded="true"]::after {
+  transform: translateY(.18em) rotate(225deg);
+}
 #BibTeX {
-  background: linear-gradient(#101b29, var(--page));
+  margin: 1.5rem auto 0;
+  text-align: left;
 }
 #BibTeX pre {
   background: #070e17;
@@ -159,9 +161,6 @@ body > .hero.project-poster > .hero-body {
     width: 100%;
     padding-inline: .65rem;
     font-size: .925rem;
-  }
-  .project-abstract .content p {
-    text-align: left;
   }
   #BibTeX pre {
     padding: 1rem;
