@@ -1,0 +1,617 @@
+/* A full-width optical stage between Abstract and Point Spread Function. */
+#image-formation {
+  --ink: #f2f6fb;
+  --line: #26303d;
+  --low: #b3c1d2;
+  --hi: #76e2d1;
+  --p1: #8bc3ff;
+  --p2: #c0adff;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  position: relative;
+  isolation: isolate;
+  color-scheme: dark;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 42% 50%, #152337 0, #0e1825 48%, #0a111b 92%);
+  font-size: 14px;
+  line-height: 1.3;
+  padding: clamp(32px, 3vw, 48px) max(4vw, 1.5rem);
+}
+#image-formation .workspace {
+  position: relative;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26%;
+  column-gap: clamp(8px, 1.45vw, 22px);
+  row-gap: 20px;
+}
+#image-formation .optics {
+  position: relative;
+  min-width: 0;
+  height: clamp(534px, min(54vw, 74vh), 728px);
+  height: clamp(534px, min(54vw, 74svh), 728px);
+  min-height: min(44vw, 620px);
+}
+#image-formation .modelTitles {
+  grid-column: 1 / -1;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #cdddf224;
+  display: grid;
+  grid-template-columns: inherit;
+  column-gap: inherit;
+  align-items: baseline;
+}
+#image-formation .modelTitles h2 {
+  justify-self: center;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: -0.024em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#image-formation .readout {
+  position: relative;
+  min-width: 0;
+}
+#image-formation .sensorHead {
+  position: absolute;
+  inset: calc(var(--sensor-y, 165px) - 28px) 0 auto auto;
+  transform: translateY(-50%);
+}
+#image-formation .sr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#image-formation #scene:focus-visible {
+  outline: 2px solid var(--hi);
+  outline-offset: 3px;
+}
+#image-formation #phasePopup {
+  color: var(--ink);
+  background: #111923;
+  border: 1px solid #344357;
+  border-radius: 16px;
+  margin: auto;
+  max-height: 90vh;
+  box-shadow: 0 15px 80px #0008;
+}
+#image-formation #phasePopup::backdrop {
+  background: #02050bba;
+  backdrop-filter: blur(5px);
+}
+
+/* Optical controls, point spread functions and wavelength picker */
+#image-formation button,
+#image-formation input {
+  color: inherit;
+  outline-offset: 3px;
+}
+#image-formation button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 10px;
+  min-height: 33px;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+#image-formation button:focus-visible,
+#image-formation input:focus-visible {
+  outline: 2px solid var(--hi);
+}
+#image-formation button:hover {
+  color: white;
+  background: #ffffff0d;
+  border-color: #ffffff21;
+}
+#image-formation button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#image-formation button svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  vertical-align: middle;
+}
+#image-formation .icoBtn {
+  width: 33px;
+  padding: 0;
+  color: var(--low);
+  flex-shrink: 0;
+}
+#image-formation .line,
+#image-formation .sensorHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#image-formation .spread {
+  justify-content: space-between;
+}
+#image-formation .push {
+  margin-left: auto;
+}
+#image-formation #scene,
+#image-formation #field {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+#image-formation #psfWindow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--sensor-y, 23%);
+  height: var(--sensor-h, 54%);
+}
+#image-formation #field {
+  border-radius: 10px;
+  cursor: pointer;
+  background: #080f18;
+  box-shadow: 0 0 0 1px #39495b;
+}
+#image-formation .zoom {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background: #101823;
+  border: 1px solid #2d3947;
+}
+#image-formation .zoom .icoBtn {
+  width: 28px;
+  min-height: 28px;
+}
+#image-formation #allcolors {
+  width: 32px;
+  min-height: 30px;
+  border-color: #344153;
+}
+#image-formation #allcolors[aria-pressed='true'] {
+  color: var(--hi);
+  background: #16302c;
+  border-color: #29504b;
+}
+#image-formation #allcolors svg {
+  width: 20px;
+  height: 20px;
+}
+#image-formation .range {
+  margin: 0;
+  padding: 0;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  height: 20px;
+  width: 100%;
+  min-width: 0;
+  outline-offset: 2px;
+  background: #374455;
+}
+#image-formation .range::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: var(--knob, #eff6ff);
+  border-radius: 50%;
+  border: 2px solid #e8f1f9;
+  box-shadow: 0 0 0 2px #0b1117cc;
+}
+#image-formation .range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: var(--knob, #eff6ff);
+  border: 2px solid #e8f1f9;
+  border-radius: 50%;
+}
+#image-formation #controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#image-formation .gradientEditor {
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  grid-template-rows: 30px minmax(0, 1fr);
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #354451;
+  border-radius: 11px;
+  background: #111e2e;
+  min-width: 0;
+  transition: border-color 0.15s;
+}
+#image-formation .gradientEditor[data-selected='yes'] {
+  border-color: #736b98;
+  background: #171f33;
+}
+#image-formation .gradientEditor.split[data-selected='yes'] {
+  border-color: #476e94;
+  background: #112236;
+}
+#image-formation .gradientEditor:hover,
+#image-formation .gradientEditor:focus-within {
+  border-color: var(--tone);
+}
+#image-formation .gradTop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+#image-formation .gradTop button {
+  padding: 0;
+  min-height: 0;
+  flex: none;
+  line-height: 1;
+}
+#image-formation .gradTop .phaseBtn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ffffff32;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+#image-formation .gradTop .phaseBtn:hover {
+  border-color: #f2f6fc;
+}
+#image-formation .phaseMap {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#image-formation .gradTop h3 {
+  margin: 0;
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#image-formation .gradTop .gradUnit {
+  color: #a5b4c7;
+  font:
+    10.5px Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+#image-formation .gradTop .gradAction {
+  margin-left: auto;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid #3a495d;
+  color: #c7d7e6;
+  font-size: 11.5px;
+  background: #0d1622a6;
+}
+#image-formation .gradTop .gradAction:hover {
+  color: white;
+  border-color: #8397af;
+}
+#image-formation .gradAxes {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+#image-formation .gradAxis {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 11px minmax(0, 1fr) 80px;
+  gap: 7px;
+  min-width: 0;
+}
+#image-formation .gradAxis label {
+  color: #d8e5f3;
+  font:
+    italic 16px Georgia,
+    serif;
+}
+#image-formation .gradAxis input[type='range'] {
+  --knob: var(--tone);
+  height: 24px;
+  min-width: 0;
+  touch-action: pan-y;
+}
+#image-formation .gradAxis input[type='number'] {
+  color: #e1e9f3;
+  background: #0b131e;
+  border: 1px solid #334355;
+  border-radius: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 4px;
+  height: 26px;
+  text-align: right;
+  font: 12.5px var(--mono);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#image-formation .gradAxis input[type='number']::-webkit-inner-spin-button,
+#image-formation .gradAxis input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) .gradUnit {
+  display: none;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) {
+  padding: 8px 9px;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) .gradTop {
+  gap: 5px;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) .gradTop h3 {
+  font-size: 12.5px;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) .gradTop .phaseBtn {
+  width: 25px;
+  height: 25px;
+}
+#image-formation .gradientEditor:not([data-fit='wide']) .gradTop .gradAction {
+  font-size: 11px;
+  padding: 0 5px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] {
+  padding: 7px 6px;
+  grid-template-rows: 32px minmax(0, 1fr);
+  gap: 5px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradTop h3 {
+  white-space: normal;
+  font-size: 11.5px;
+  line-height: 1.12;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradTop .phaseBtn {
+  width: 21px;
+  height: 21px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradTop {
+  gap: 4px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradAxis {
+  grid-template-columns: 9px minmax(0, 1fr) 66px;
+  gap: 4px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradAxis input[type='number'] {
+  font-size: 11px;
+  padding: 0 1px;
+}
+#image-formation .gradientEditor[data-fit='tiny'] .gradTop .gradAction {
+  padding: 0 4px;
+  font-size: 10px;
+}
+#image-formation #phasePopup {
+  width: min(326px, 94vw);
+  padding: 16px;
+}
+#image-formation #phasePopup .phaseHeading {
+  padding: 0 0 12px;
+}
+#image-formation #phasePopup h2 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #dae5f3;
+}
+#image-formation #phaseLarge {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9px;
+}
+#image-formation .phaseScale {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+  color: #b7c9dc;
+  font: 13px var(--mono);
+}
+#image-formation .phaseScale i {
+  height: 6px;
+  flex: 1;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #121e2f, var(--tone));
+}
+#image-formation .wavePicker {
+  position: absolute;
+  top: calc(100% + clamp(27px, 3.2vw, 52px));
+  left: 1px;
+  right: 1px;
+  color: #b4c6d8;
+  --knob: #a7fb5c;
+}
+#image-formation .waveLine,
+#image-formation .waveLimits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#image-formation .waveLine {
+  height: 19px;
+  font-size: 12.5px;
+  justify-content: flex-end;
+}
+#image-formation #wl {
+  font: 500 15px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#image-formation #wave {
+  height: 32px;
+  border: none;
+  touch-action: pan-y;
+  background: linear-gradient(
+      90deg,
+      #6872ff,
+      #3f9eff 10%,
+      #2adcff 16%,
+      #26f6bb 24%,
+      #63f57d 32%,
+      #a7fb5c 40%,
+      #fce84d 50%,
+      #ffac41 60%,
+      #ff7735 68%,
+      #ff4343 80%,
+      #f0284b
+    )
+    center/100% 5px no-repeat;
+}
+#image-formation #wave::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+  background: var(--knob);
+  box-shadow:
+    0 0 0 2px #09111bd9,
+    0 0 10px var(--knob);
+}
+#image-formation #wave::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  background: var(--knob);
+  box-shadow:
+    0 0 0 2px #09111bd9,
+    0 0 10px var(--knob);
+}
+#image-formation .waveLimits {
+  position: relative;
+  font: 12px var(--mono);
+  color: #93a9be;
+  padding-top: 5px;
+}
+#image-formation .waveLimits:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 7px;
+  right: 6px;
+  height: 3px;
+  background: linear-gradient(90deg, #667b91 1px, transparent 1px) 0 0 / calc((100% - 1px) / 10) 100% repeat-x;
+}
+
+#image-formation .phaseMap,
+#image-formation #scene,
+#image-formation #field {
+  max-width: 100%;
+}
+#image-formation .gradTop h3 {
+  letter-spacing: -0.02em;
+}
+#image-formation .gradAxis label {
+  margin: 0;
+}
+#image-formation #phaseLarge {
+  height: auto;
+}
+@media (max-width: 1120px) {
+  #image-formation .workspace {
+    grid-template-columns: minmax(0, 1fr) max(208px, 26%);
+    column-gap: 8px;
+  }
+  #image-formation .sensorHead {
+    gap: 5px;
+  }
+  #image-formation .zoom .icoBtn {
+    width: 24px;
+    min-height: 26px;
+  }
+  #image-formation #allcolors {
+    width: 28px;
+    min-height: 28px;
+  }
+}
+@media (max-width: 940px) {
+  #image-formation {
+    padding-inline: 2.6vw;
+  }
+  #image-formation .workspace {
+    grid-template-columns: minmax(0, 1fr) 204px;
+    column-gap: 5px;
+  }
+}
+@media (max-width: 760px) {
+  #image-formation {
+    padding: 28px max(0px, calc(4vw - 12px)) 30px;
+  }
+  #image-formation .workspace {
+    display: block;
+    max-width: 620px;
+  }
+  #image-formation .modelTitles {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 5px 16px;
+    margin: 0 11px 14px;
+  }
+  #image-formation .modelTitles h2 {
+    font-size: clamp(18px, 5.1vw, 24px);
+  }
+  #image-formation .optics {
+    height: clamp(500px, calc(46vw + 320px), 620px);
+  }
+  #image-formation .readout {
+    width: calc(100% - 28px);
+    max-width: 480px;
+    height: calc(clamp(206px, 58vw, 300px) + 129px);
+    margin: 12px auto 0;
+  }
+  #image-formation #psfWindow {
+    top: 44px;
+    height: clamp(206px, 58vw, 300px);
+  }
+  #image-formation .sensorHead {
+    top: 0;
+    transform: none;
+    gap: 7px;
+  }
+  #image-formation .zoom .icoBtn {
+    width: 33px;
+    min-height: 32px;
+  }
+  #image-formation #allcolors {
+    width: 34px;
+    min-height: 34px;
+  }
+  #image-formation .wavePicker {
+    top: calc(100% + 14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #image-formation * {
+    transition: none !important;
+  }
+}

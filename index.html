@@ -38,6 +38,8 @@
   <link rel="preload" as="image" href="static/videos/meta4-poster.webp" fetchpriority="high">
   <link rel="stylesheet" href="static/css/trailer.css">
   <script defer src="static/js/trailer.js"></script>
+  <link rel="stylesheet" href="image-formation.css">
+  <script defer src="image-formation.js"></script>
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
@@ -153,50 +155,52 @@
     </div>
   </section>
 
-<section class="hero is-white" style="padding-top: 1rem; padding-bottom: 0;">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
-        <h2 class="title is-3"><strong>Image Formation</strong></h2>
-        <div class="content has-text-justified">
-          <p>
-            We achieve snapshot hyperspectral imaging by simultaneously acquiring four measurements: two dispersive images that encode spectral information and two achromatic images that provide structural guidance.
-            The system employs a two-layer metasurface and a refractive lens to decouple dispersion control from focusing. 
-          </p>
-          <figure id="image-formation" style="margin: 1.5rem clamp(-1.5rem, calc(50% - 182px), 0px)">
-            <iframe id="formation-explorer" src="MetaSpectra_PSF_Explorer.html"
-                    title="Interactive MetaSpectra+ image formation model and PSF"
-                    width="100%" height="590" loading="lazy"
-                    style="display: block; width: 100%; border: 0; border-radius: 12px"></iframe>
-            <noscript><img src="static/images/image_formation.png" alt="MetaSpectra+ two-layer image formation model"></noscript>
-          </figure>
-          <script>
-            (() => {
-              const frame = document.getElementById('formation-explorer');
-              if (!window.ResizeObserver) return;
-              frame.addEventListener('load', () => {
-                const model = frame.contentDocument?.querySelector('.base');
-                if (!model) return;
-                const resize = () => {
-                  const w = frame.clientWidth;
-                  const h = w <= 760 ? model.getBoundingClientRect().height : Math.max(538, Math.min(996, 16 + w * 0.598));
-                  frame.height = Math.ceil(h);
-                };
-                new ResizeObserver(resize).observe(model);
-                resize();
-              });
-            })();
-          </script>
-          <p>
-            Specifically, the first metasurface splits the incident light into four symmetric optical channels 
-            by multiplexing the linear phase profiles associated with the four channels onto a single surface through a random-interleaving strategy, introducing angular dispersion to the system. A second metasurface is 
-            then placed at the corresponding channel locations to further impose distinct linear phase modulations on each channel, so as to partially or fully compensate for the deflection introduced by the first layer.
-            As a result, two channels preserve dispersion along two orthogonal directions to encode spectral information, while the other two channels produce achromatic images to retain spatial structure.
-          </p>
+<section id="image-formation" lang="en" aria-labelledby="modelTitle psfTitle">
+  <div class="workspace">
+    <header class="modelTitles">
+      <h2 id="modelTitle">Image formation model</h2>
+      <h2 id="psfTitle">PSF</h2>
+    </header>
+    <div class="optics" role="group" aria-labelledby="modelTitle">
+      <canvas id="scene" tabindex="0" role="img" aria-keyshortcuts="Space"></canvas>
+      <div id="controls"></div>
+    </div>
+    <div class="readout" id="readout" role="group" aria-labelledby="psfTitle">
+      <div class="sensorHead">
+        <div class="zoom push">
+          <button type="button" id="minus" class="icoBtn" aria-label="Zoom out"><i data-model-icon="minus"></i></button>
+          <button type="button" id="fit" class="icoBtn" aria-label="Fit PSF"><i data-model-icon="fit"></i></button>
+          <button type="button" id="plus" class="icoBtn" aria-label="Zoom in"><i data-model-icon="plus"></i></button>
+        </div>
+        <button type="button" id="allcolors" class="icoBtn" aria-label="All wavelengths" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="14" r="5.6" stroke="#7ea7ff"/>
+            <circle cx="15" cy="14" r="5.6" stroke="#fa9571"/>
+            <circle cx="12" cy="8.8" r="5.6" stroke="#79edb6"/>
+          </svg>
+        </button>
+      </div>
+      <div id="psfWindow">
+        <canvas id="field" role="img" aria-label="Two-channel PSF"></canvas>
+        <div class="wavePicker">
+          <div class="waveLine"><output id="wl" for="wave">550 nm</output></div>
+          <input class="range" type="range" id="wave" min="450" max="700" step="1" value="550"
+                 aria-label="Wavelength in nanometers" aria-valuetext="550 nm">
+          <div class="waveLimits" aria-hidden="true"><span>450</span><span>700</span></div>
         </div>
       </div>
-
     </div>
-  </section>
+  </div>
+  <div class="sr" id="live" role="status"></div>
+  <dialog id="phasePopup" aria-labelledby="phaseTitle">
+    <div class="phaseHeading line spread">
+      <h2 id="phaseTitle"></h2>
+      <button type="button" id="closePhase" class="icoBtn" aria-label="Close"><i data-model-icon="x"></i></button>
+    </div>
+    <canvas id="phaseLarge" width="300" height="300" role="img"></canvas>
+    <div class="phaseScale">0<i></i>2π</div>
+  </dialog>
+</section>
 
 
   
